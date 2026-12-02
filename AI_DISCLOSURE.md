@@ -37,6 +37,14 @@ I did not design or write the code myself. My part was reading through
 it, running the tests and the README commands, and checking the results
 below.
 
+## In my own words
+
+These three explanations were written by me, not by the AI assistant:
+
+1. Monthly grouping: I group the transactions by year, month and currency to calculate the total income, expenses and balance for each month.
+2. Category percentage: The percentage of a category is calculated by dividing its total expenses by the total expenses in the same currency and multiplying by 100. If there are no expenses, the program shows N/A.
+3. Invalid rows: When a row is wrong, the program reports the reason, excludes the row from the analysis and leaves the original CSV file unchanged.
+
 ## What I checked myself
 
 I read through the code, ran the unit tests and the examples from the
