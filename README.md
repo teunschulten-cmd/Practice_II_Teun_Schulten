@@ -14,13 +14,13 @@ calculated per currency; currencies are never added together.
 ## Version assessed (commit identifier)
 
 <!-- COMMIT-ID -->
-Code commit to assess: `a7ce4a10e92c5361716de73d6e8329528ce9162f`
-(short form `a7ce4a1`, branch `main`):
-https://github.com/teunschulten-cmd/Practice_II_Teun_Schulten/commit/a7ce4a10e92c5361716de73d6e8329528ce9162f
+Code commit to assess: `77c5e88c1d253dd592e58457c49ab557a672cf81`
+(short form `77c5e88`, branch `main`):
+https://github.com/teunschulten-cmd/Practice_II_Teun_Schulten/commit/77c5e88c1d253dd592e58457c49ab557a672cf81
 
 A README cannot contain the hash of the commit that contains it, so this line
 is added in a final commit that changes **only this README section**. To
-check that, run `git diff a7ce4a1 HEAD --stat`: it lists only `README.md`.
+check that, run `git diff 77c5e88 HEAD --stat`: it lists only `README.md`.
 All code, data, tests and exports are identical in both commits.
 <!-- /COMMIT-ID -->
 
