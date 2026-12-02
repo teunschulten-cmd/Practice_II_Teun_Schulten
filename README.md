@@ -14,7 +14,14 @@ calculated per currency; currencies are never added together.
 ## Version assessed (commit identifier)
 
 <!-- COMMIT-ID -->
-The commit identifier is recorded in the final commit of this repository.
+Code commit to assess: `2bc62a6ffb11736b89852dc7a0ce93155a1855d5`
+(short form `2bc62a6`, branch `main`):
+https://github.com/teunschulten-cmd/Practice_II_Teun_Schulten/commit/2bc62a6ffb11736b89852dc7a0ce93155a1855d5
+
+A README cannot contain the hash of the commit that contains it, so this line
+is added in a final commit that changes **only this README section**. To
+check that, run `git diff 2bc62a6 HEAD --stat`: it lists only `README.md`.
+All code, data, tests and exports are identical in both commits.
 <!-- /COMMIT-ID -->
 
 ## Setup
