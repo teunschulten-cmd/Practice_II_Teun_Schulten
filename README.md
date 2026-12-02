@@ -1,7 +1,7 @@
 # Personal Budget Manager: Release 2 (pandas analysis)
 
 Teun Schulten  
-Master in Technology and Business, Programming with Python  
+Master in Financial Technology, Programming with Python  
 Practice II: Personal Budget Manager with pandas
 
 Release 2 extends my Practice I budget manager (the JSON store with `add`,
