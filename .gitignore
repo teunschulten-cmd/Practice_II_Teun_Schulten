@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Runtime store, backups, and atomic-write temp files created by the CLI.
+# Sample data lives under data/ as CSV, so it is not ignored.
+*.json
+*.tmp
