@@ -292,6 +292,30 @@ class InvalidDataTests(unittest.TestCase):
         self.assertEqual(result.ignored_columns, ["memo"])
         self.assertEqual(len(result.valid), 1)
 
+    def test_dates_outside_pandas_range_are_rejected_not_crashed(self):
+        """Years such as 1500 or 3000 are real dates but can crash pandas 2.x."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = write_csv(
+                folder,
+                "out_of_range.csv",
+                "T001,1500-01-15,expense,food,10.00,EUR\n"
+                "T002,2026-10-01,expense,food,12.00,EUR\n"
+                "T003,3000-06-01,income,salary,100.00,EUR\n",
+            )
+            before = sha256(path)
+            result = load_transactions(path)
+            self.assertEqual(sha256(path), before)
+        self.assertEqual(list(result.valid["id"]), ["T002"])
+        self.assertEqual([p.row for p in result.problems], [2, 4])
+        self.assertIn("1500-01-15", result.problems[0].message)
+        self.assertIn("outside the range this program can analyse", result.problems[0].message)
+        self.assertIn("1678-01-01", result.problems[0].message)
+        self.assertIn("2262-04-11", result.problems[0].message)
+        self.assertIn("3000-06-01", result.problems[1].message)
+        self.assertIn("outside the range this program can analyse", result.problems[1].message)
+        # The in-range row is still analysed; the load must not raise.
+        self.assertAlmostEqual(result.valid.iloc[0]["amount"], 12.00)
+
 
 class ExportReadBackTests(unittest.TestCase):
     """Test 5: exported CSV files read back with the expected content."""
@@ -330,6 +354,25 @@ class ExportReadBackTests(unittest.TestCase):
                 exports.export_reports(df, source, folder, overwrite=True)
             self.assertIn("refusing to overwrite the transaction file", str(ctx.exception))
             self.assertEqual(sha256(source), before)
+
+    def test_export_temp_file_does_not_overwrite_input(self):
+        """A source named monthly_summary.csv.tmp must not be used as the temp file."""
+        with tempfile.TemporaryDirectory() as folder:
+            source = write_csv(
+                folder, "monthly_summary.csv.tmp", "T001,2026-10-01,expense,food,10.00,EUR\n"
+            )
+            before = sha256(source)
+            df = load_transactions(source).valid
+            written = exports.export_reports(df, source, folder, overwrite=True)
+            self.assertEqual(sha256(source), before)
+            self.assertTrue(source.is_file())
+            names = sorted(p.name for p in written)
+            self.assertEqual(names, ["category_ranking.csv", "monthly_summary.csv"])
+            self.assertTrue((Path(folder) / "monthly_summary.csv").is_file())
+            self.assertTrue((Path(folder) / "category_ranking.csv").is_file())
+            # No leftover temp files should remain next to the reports.
+            leftovers = [p.name for p in Path(folder).glob("*.tmp") if p.resolve() != source.resolve()]
+            self.assertEqual(leftovers, [])
 
     def test_export_refuses_existing_report_without_force(self):
         df = load_transactions(VALID).valid

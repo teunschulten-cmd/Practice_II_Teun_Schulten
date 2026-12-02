@@ -50,7 +50,7 @@ are reported and ignored):
 | column | rule |
 | --- | --- |
 | `id` | `T` followed by at least three digits, e.g. `T001`; must be unique in the file |
-| `date` | a real calendar date as `YYYY-MM-DD` |
+| `date` | a real calendar date as `YYYY-MM-DD`, from 1678-01-01 to 2262-04-11 (the range pandas can represent) |
 | `kind` | `expense` or `income` |
 | `category` | one of: education, entertainment, food, freelance, gift, health, rent, salary, shopping, transport, utilities |
 | `amount` | a finite number greater than 0, with a dot as decimal separator (`18.50`, not `18,50`) |
@@ -174,7 +174,7 @@ empty result.
 ### Export the reports
 
 ```bash
-python -m budget_manager export data/sample_valid.csv --out-dir exports
+python -m budget_manager export data/sample_valid.csv --out-dir exports --force
 ```
 
 ```
@@ -187,9 +187,12 @@ Wrote exports/category_ranking.csv
 This writes `monthly_summary.csv` (columns `currency, month, income,
 expenses, balance`) and `category_ranking.csv` (columns `currency, category,
 total_spent, currency_total_expenses, share_of_expenses_pct`). The export
-refuses to overwrite the transaction file and refuses to replace existing
-reports unless you add `--force`. The exported files of the sample are committed in
-[`exports/`](exports/).
+refuses to overwrite the transaction file (including a source named like
+`monthly_summary.csv.tmp`) and refuses to replace existing reports unless
+you add `--force`. The sample reports are already committed in
+[`exports/`](exports/), so the command above uses `--force` to replace them
+on a fresh clone; without `--force` the command would refuse and leave
+those files unchanged.
 
 ### Use data from the Release 1 JSON store
 
@@ -271,7 +274,7 @@ tests/
 python -m unittest discover -s tests -v
 ```
 
-50 tests (36 new Release 2 tests plus the 14 Release 1 tests) run in under a second, with no network or extra
+52 tests (38 new Release 2 tests plus the 14 Release 1 tests) run in under a second, with no network or extra
 packages besides pandas. The Release 2 tests in `tests/test_pandas_analysis.py` include:
 
 - **Normal summary:** overview, monthly summary and ranking of
@@ -284,10 +287,12 @@ packages besides pandas. The Release 2 tests in `tests/test_pandas_analysis.py` 
 - **Invalid data:** the 13 rejected rows of `sample_invalid.csv` and their
   exact messages, the duplicate keeps the first row (850.00, not 12.00), ragged
   rows are rejected instead of shifted, missing columns, missing file and empty
-  files, and the original file's SHA-256 hash is unchanged after running.
+  files, dates such as 1500-01-15 or 3000-06-01 are rejected as invalid rows
+  instead of crashing, and the original file's SHA-256 hash is unchanged after running.
 - **Export read-back:** the exported CSVs are read back and compared with the
   expected values, the export refuses to overwrite the source file or existing
-  reports, and the JSON-to-CSV adapter round trip works.
+  reports (including a source named `monthly_summary.csv.tmp`), and the
+  JSON-to-CSV adapter round trip works.
 
 The expected numbers for the sample were calculated separately with Python's
 `csv` and `decimal` modules and checked by hand, not copied from the program's output.

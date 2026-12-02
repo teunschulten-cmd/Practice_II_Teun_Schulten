@@ -1,6 +1,7 @@
 """Write analysis results to CSV files without touching the input file."""
 
 import os
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -21,8 +22,10 @@ def export_reports(df, source, out_dir, overwrite=False):
 
     Refuses to write over the source transaction file and, unless
     overwrite is True, over any existing file. Each file is written to a
-    temporary name first and then moved into place, so an interrupted
-    export cannot leave a half-written report behind.
+    unique temporary name in the output folder first and then moved into
+    place, so an interrupted export cannot leave a half-written report
+    behind, and a source file named like monthly_summary.csv.tmp is not
+    overwritten.
     Returns the list of paths written.
     """
     source = Path(source).resolve()
@@ -41,13 +44,53 @@ def export_reports(df, source, out_dir, overwrite=False):
         out_dir.mkdir(parents=True, exist_ok=True)
         written = []
         for target, frame in targets.items():
-            temp = target.with_name(target.name + ".tmp")
-            _to_csv(frame, temp)
-            os.replace(temp, target)
-            written.append(target)
+            written.append(_atomic_write_csv(frame, target, source=source))
     except OSError as exc:
         raise ExportError(f"cannot write to {out_dir}: {exc.strerror or exc}")
     return written
+
+
+def _atomic_write_csv(frame, target, source=None, writer=None):
+    """Write frame to target via a unique temp file in the same folder.
+
+    The temp name is created with tempfile.mkstemp, so it cannot collide
+    with a predictable name such as monthly_summary.csv.tmp. If that
+    unique path still happens to be the source file, the write is refused
+    and the source is left untouched.
+    """
+    target = Path(target)
+    source_resolved = Path(source).resolve() if source is not None else None
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{target.name}.",
+        suffix=".tmp",
+        dir=target.parent,
+    )
+    temp = Path(temp_name)
+    closed = False
+    try:
+        if source_resolved is not None and temp.resolve() == source_resolved:
+            raise ExportError(f"refusing to overwrite the transaction file {source_resolved}.")
+        os.close(fd)
+        closed = True
+        if writer is None:
+            _to_csv(frame, temp)
+        else:
+            writer(frame, temp)
+        os.replace(temp, target)
+        return target
+    except Exception:
+        if not closed:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        # Never delete the source if the temp path resolved to it.
+        try:
+            if temp.exists() and (source_resolved is None or temp.resolve() != source_resolved):
+                temp.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def _to_csv(frame, path):
@@ -77,9 +120,11 @@ def write_transactions_csv(transactions, destination, overwrite=False):
         raise ExportError(f"{destination} already exists. Use --force to replace it.")
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        temp = destination.with_name(destination.name + ".tmp")
-        frame.to_csv(temp, index=False)
-        os.replace(temp, destination)
+        _atomic_write_csv(
+            frame,
+            destination,
+            writer=lambda data, path: data.to_csv(path, index=False),
+        )
     except OSError as exc:
         raise ExportError(f"cannot write {destination}: {exc.strerror or exc}")
     return destination

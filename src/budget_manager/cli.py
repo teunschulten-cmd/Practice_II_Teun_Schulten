@@ -9,7 +9,7 @@
 #
 #   PYTHONPATH=src python -m budget_manager analyze data/sample_valid.csv
 #   PYTHONPATH=src python -m budget_manager filter data/sample_valid.csv --month 2026-10 --category food
-#   PYTHONPATH=src python -m budget_manager export data/sample_valid.csv --out-dir exports
+#   PYTHONPATH=src python -m budget_manager export data/sample_valid.csv --out-dir exports --force
 #
 # The default data file is transactions.json in the current folder.
 # Every change (add, import, undo, load) is saved immediately.

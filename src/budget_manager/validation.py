@@ -38,6 +38,13 @@ CURRENCY_PATTERN = re.compile(r"^[A-Z]{3}$")
 # Date text must be exactly YYYY-MM-DD (not a more relaxed ISO variant).
 DATE_PATTERN = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
+# Inclusive bounds that every pandas 2.0+ nanosecond Timestamp can represent
+# (pandas.Timestamp.min/max are 1677-09-21 00:12:43 to 2262-04-11 23:47:16).
+# Dates outside this range are real calendar dates in Python, but converting
+# them during analysis can raise OutOfBoundsDatetime on pandas 2.x.
+MIN_SUPPORTED_DATE = date(1678, 1, 1)
+MAX_SUPPORTED_DATE = date(2262, 4, 11)
+
 REQUIRED_FIELDS = ("id", "date", "kind", "category", "amount", "currency")
 
 
@@ -73,9 +80,15 @@ def validate_transaction_fields(data):
     if not DATE_PATTERN.fullmatch(date_text):
         raise ValidationError("date must be ISO format YYYY-MM-DD.")
     try:
-        date.fromisoformat(date_text)
+        parsed = date.fromisoformat(date_text)
     except ValueError:
         raise ValidationError("date must be a real calendar date in ISO format YYYY-MM-DD.")
+    if parsed < MIN_SUPPORTED_DATE or parsed > MAX_SUPPORTED_DATE:
+        raise ValidationError(
+            f"date {date_text} is a real calendar date but is outside the range "
+            f"this program can analyse ({MIN_SUPPORTED_DATE.isoformat()} to "
+            f"{MAX_SUPPORTED_DATE.isoformat()})."
+        )
 
     kind = _as_text(data["kind"], "kind")
     if kind not in ALLOWED_KINDS:
