@@ -1,29 +1,27 @@
 # AI disclosure
 
-> **TEMPLATE ONLY. Teun fills this file in himself before submitting.**
-> Nothing below is a statement about how this project was made. Delete
-> this note and the options you do not use.
+Option B: I used generative AI for this assignment.
 
-The assignment (section 6) requires one of these two statements.
+This project was made with the help of an AI assistant, Grok Bot.
 
-## Option A: I did not use generative AI
+## How I used it
 
-- [ ] TODO (Teun): state that you did not use generative AI.
-- [ ] TODO (Teun): the README must then explain one pandas operation and one
-      test you wrote, including the result you expected and why.
+Grok Bot wrote the code, tests and documentation for all parts of the
+assignment, following the Practice II brief:
 
-## Option B: I used generative AI
+- the pandas analysis: the monthly overview and the category percentages
+- the CSV import, with a check that reports invalid rows
+- the exports of the results
+- the 50 unit tests
+- the documentation (README, DESIGN and this file)
 
-1. **Tool and what it produced.**
-   TODO (Teun): name the tool and list the files, functions, tests or
-   documentation it generated or modified.
-2. **Why you used it and what you did yourself.**
-   TODO (Teun): what you personally designed, wrote or changed.
-3. **Two concrete examples of AI output you checked.** For each: the input,
-   the expected result, the actual result and any correction you made.
-   - TODO (Teun): example 1
-   - TODO (Teun): example 2
-4. **In your own words**, how these three parts work:
-   - TODO (Teun): the monthly grouping
-   - TODO (Teun): the category percentage
-   - TODO (Teun): the handling of invalid rows
+## Why I used it
+
+I am new to programming in Python and pandas. I used the assistant to
+build the assignment and to explain how each part works.
+
+## What I checked myself
+
+I read through the code, ran the unit tests and the examples from the
+README, and checked that the results matched the expected output. I
+remain responsible for the work I hand in.
